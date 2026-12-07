@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проектирование интеллектуальных систем управления БПЛА</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--ink:#12263a;--mute:#5b6b7b;--line:#d5dde5;--acc:#0b7a75;--acc2:#e08a00;--soft:#e3f1f0;--ok:#2f8f4e;--bad:#c2410c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a26;--card:#15263a;--ink:#e6eef6;--mute:#9bb0c3;--line:#2a4058;--acc:#3ec5bd;--acc2:#f5b041;--soft:#17353a;--ok:#5ac27c;--bad:#f0884f}}
+:root[data-theme="dark"]{--bg:#0e1a26;--card:#15263a;--ink:#e6eef6;--mute:#9bb0c3;--line:#2a4058;--acc:#3ec5bd;--acc2:#f5b041;--soft:#17353a;--ok:#5ac27c;--bad:#f0884f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,Arial,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.bar{max-width:1040px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+nav a{flex:none;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px}
+nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:1040px;margin:auto;padding:24px 16px 56px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0 0 10px}
+h2{font-size:21px;margin:28px 0 8px}
+p{margin:8px 0;max-width:72ch}
+.lead{color:var(--mute);font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+ul{margin:6px 0;padding-left:22px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn:focus-visible,nav a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:30px;flex-wrap:wrap}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.flow span{background:var(--soft);border:1px solid var(--acc);border-radius:8px;padding:6px 10px;font-size:14px}
+.flow i{color:var(--mute);font-style:normal}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stages a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.stages a:hover{border-color:var(--acc)}
+.stages b{color:var(--acc)}
+canvas{width:100%;max-width:640px;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);display:block}
+label{display:block;margin:8px 0 2px;font-size:14px;color:var(--mute)}
+input[type=range],select{width:100%;max-width:420px;font:inherit}
+select{padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.cells{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;max-width:480px;margin:10px 0}
+.cells div{aspect-ratio:1;border-radius:2px}
+.res{font-size:18px;font-weight:700;margin:8px 0}
+.warn{color:var(--bad)}.good{color:var(--ok)}
+.note{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#home">Интеллектуальное управление БПЛА</a><nav id="nav"></nav></div></header>
+<main id="app"></main>
+<script>
+var S=[
+{t:"Подготовка данных и ПО",g:"Получить чистые и согласованные входные данные для всех последующих этапов.",tasks:["Сбор данных с камер и датчиков","Применение датасета","Удаление шума (фильтрация)","Нормализация данных","Обработка изображений (OpenCV)","Коррекция данных GPS и ошибок"],tech:"Python, OpenCV, NumPy, медианный и гауссов фильтры, Min-Max нормализация",inp:"Поток с камеры, датасет, GPS",out:"Очищенные нормализованные данные",flow:["Кадр","Фильтр шума","Нормализация","Коррекция GPS","Данные для ИИ"]},
+{t:"Генерация траектории",g:"Рассчитать наиболее эффективный маршрут БПЛА над выбранным районом: круговой, «восьмёрка» или произвольный.",tasks:["Применение алгоритмов ИИ","Учёт препятствий","Определение оптимального пути"],tech:"A*, RRT, генетический алгоритм, полиномиальная регрессия",inp:"Карта, положение, цель",out:"Список путевых точек (waypoints)",flow:["Карта и цель","Препятствия","Поиск пути","Сглаживание","Траектория"],demo:"traj"},
+{t:"Управление полётом",g:"Управлять движением дрона в реальном времени по рассчитанной траектории.",tasks:["Алгоритмы PID или PPO","Коррекция скорости и направления","Маневрирование"],tech:"PID-регулятор, обучение с подкреплением PPO",inp:"Траектория, текущее состояние",out:"Команды на моторы",flow:["Ошибка позиции","PID / PPO","Команда","Дрон","Обратная связь"]},
+{t:"Обнаружение объектов",g:"Распознать объекты и препятствия на кадрах БПЛА и определить их координаты.",tasks:["Распознавание объектов камерой","Нейронная сеть YOLOv8","Определение координат объекта","Обнаружение препятствий"],tech:"YOLOv8, привязка пикселей к GPS, ГИС",inp:"Кадры камеры, GPS",out:"Класс, рамка и координаты объекта",flow:["Кадр","YOLOv8","Рамка","Пиксель → GPS","Объект на карте"]},
+{t:"Создание карты",g:"Построить карту окружающей среды и нанести на неё объекты и траекторию дрона.",tasks:["Алгоритм SLAM","2D/3D карта","Вставка объектов (дрон с траекторией)"],tech:"SLAM, облако точек, сетка занятости",inp:"Кадры, позиция, объекты",out:"Завершённая карта",flow:["Кадры","SLAM","Сетка","Объекты","Карта"]},
+{t:"Изменение координат",g:"Преобразовать GPS-координаты в локальную систему и повысить точность.",tasks:["Геодезические расчёты","Преобразование координат","Повышение точности"],tech:"WGS-84 → ENU/UTM, расширенный фильтр Калмана (EKF)",inp:"Широта, долгота, высота",out:"Локальные координаты x, y, z",flow:["WGS-84","ECEF","ENU","EKF","x, y, z"]},
+{t:"Принятие решений",g:"Выполнить блок-схему системы и принять решение на основе анализа CNN–LSTM–EKF и расчёта NDVI.",tasks:["Анализ кадра и аномалий текстуры","Принятие решения на основе ИИ","Адаптивное управление БПЛА","Обратная связь","Расчёт NDVI и признаков фитостресса"],tech:"CNN–LSTM–EKF, NDVI = (NIR − Red) / (NIR + Red), пороговое правило",inp:"Объекты, аномалии, NDVI, GPS",out:"Решение: снимать или лететь дальше",flow:["Кадр","Детекция","Аномалии","GPS","Решение ИИ","Управление"],demo:"ndvi"}];
+var M=[["1","Машинное обучение (ML)","Линейная и полиномиальная регрессия, SVM","Прогнозирование параметров и трендов"],["2","Глубокое обучение (DL)","CNN и LSTM","Анализ временных рядов, прогноз природных процессов"],["3","Деревья решений","Decision Tree, Random Forest, XGBoost","Классификация данных ДЗЗ и ГИС, подбор оптимальных параметров"],["4","Нечёткая логика","Правила и системы Мамдани","Оценка неопределённости, моделирование экспертных решений"],["5","Гибридные подходы","CNN–LSTM + EKF","Повышение устойчивости и точности моделей"]];
+var P=["home","data"].concat(S.map(function(_,i){return"s"+(i+1)}),["results"]);
+var L={home:"Главная",data:"Данные и методы ИИ",results:"Результаты"};
+var app=document.getElementById("app"),nav=document.getElementById("nav"),timer=null;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function li(a){return"<ul>"+a.map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul>"}
+function flow(a){return'<div class="flow">'+a.map(function(x){return"<span>"+x+"</span>"}).join("<i>→</i>")+"</div>"}
+function foot(id){var i=P.indexOf(id),p=P[i-1],n=P[i+1];
+return'<div class="foot">'+(p?'<a class="btn ghost" href="#'+p+'">← Назад</a>':"<span></span>")+(n?'<a class="btn" href="#'+n+'">'+(n[0]=="s"?"Этап "+n.slice(1):L[n])+' →</a>':"")+"</div>"}
+function render(){
+var id=location.hash.slice(1);if(P.indexOf(id)<0)id="home";
+clearInterval(timer);
+nav.innerHTML=P.map(function(p){var n=p[0]=="s"?p.slice(1):L[p];return'<a href="#'+p+'" class="'+(p==id?"on":"")+'" title="'+(p[0]=="s"?S[p.slice(1)-1].t:L[p])+'">'+(p[0]=="s"?"Этап "+n:n)+"</a>"}).join("");
+var h="";
+if(id=="home"){h='<h1>Проектирование интеллектуальных систем управления</h1><p class="lead">Веб-приложение для защиты проекта: система из семи этапов управления БПЛА с методами искусственного интеллекта и расчётом NDVI.</p><div class="card"><b>Что делает система</b>'+li(["Собирает данные и описывает датасет","Обрабатывает и анализирует их","Применяет алгоритмы ИИ и принимает решения","Управляет дроном","Рассчитывает NDVI и выявляет фитостресс"])+'</div><h2>Семь этапов</h2><div class="stages">'+S.map(function(s,i){return'<a href="#s'+(i+1)+'"><b>Этап '+(i+1)+"</b><br>"+s.t+"</a>"}).join("")+'</div><div class="foot"><span></span><a class="btn" href="#data">Начать: данные и методы ИИ →</a></div>'}
+else if(id=="data"){h='<h1>Входные данные и методы ИИ</h1><div class="grid"><div class="card"><b>Поток данных с камеры</b><p>Кадры в реальном времени, в том числе мультиспектральные (Red, NIR). Требуют фильтрации и нормализации.</p></div><div class="card"><b>Карта, положение, цель</b><p>Карта района, текущая позиция дрона и целевая точка задают задачу планирования траектории.</p></div><div class="card"><b>Данные GPS</b><p>Широта, долгота, высота. Содержат шум, поэтому корректируются фильтром Калмана.</p></div></div><div class="card"><b>Датасет</b><p>Размеченные изображения посевов и объектов для обучения YOLOv8 и CNN–LSTM. Особенности применения: разделение на обучающую, валидационную и тестовую выборки, аугментация, нормализация. <span class="note">Укажите здесь название вашего датасета и число изображений.</span></p></div><h2>Методы искусственного интеллекта</h2><div class="tw"><table><tr><th>№</th><th>Класс методов</th><th>Алгоритм</th><th>Назначение</th></tr>'+M.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>"+foot(id)}
+else if(id=="results"){h='<h1>Результаты</h1><p class="note">Значения в таблице демонстрационные. Замените их метриками из вашего эксперимента.</p><h2>Прогнозирование и результаты обучения</h2><div class="tw"><table><tr><th>Модель</th><th>Задача</th><th>Метрика</th><th>Значение</th></tr><tr><td>Полиномиальная регрессия</td><td>Прогноз NDVI</td><td>R²</td><td>0,86</td></tr><tr><td>Random Forest</td><td>Классификация стресса</td><td>Accuracy</td><td>91 %</td></tr><tr><td>YOLOv8</td><td>Детекция объектов</td><td>mAP@0.5</td><td>0,88</td></tr><tr><td>CNN–LSTM</td><td>Временные ряды</td><td>RMSE</td><td>0,042</td></tr><tr><td>CNN–LSTM + EKF</td><td>Устойчивость оценки</td><td>RMSE</td><td>0,027</td></tr></table></div><p>Гибрид CNN–LSTM + EKF даёт наименьшую ошибку, поскольку фильтр Калмана сглаживает шум прогноза нейросети.</p><h2>Завершённая карта и движение дрона</h2><canvas id="cv" width="640" height="400"></canvas>'+foot(id)}
+else{var n=+id.slice(1),s=S[n-1];
+h='<h1>Этап '+n+". "+s.t+"</h1><p class=\"lead\">"+s.g+'</p><div class="grid"><div class="card"><b>Выполняемые задачи</b>'+li(s.tasks)+'</div><div class="card"><b>Технологии</b><p>'+s.tech+"</p><b>Вход</b><p>"+s.inp+"</p><b>Выход</b><p>"+s.out+"</p></div></div><h2>Схема этапа</h2>"+flow(s.flow);
+if(s.demo=="traj")h+='<h2>Демонстрация</h2><label for="tt">Тип траектории</label><select id="tt"><option value="c">Круговая</option><option value="e">Восьмёрка</option><option value="f">Произвольная</option></select><br><br><canvas id="cv" width="640" height="400"></canvas>';
+if(s.demo=="ndvi")h+='<h2>Расчёт NDVI и решение</h2><div class="card"><label for="nir">NIR: <b id="vn"></b></label><input id="nir" type="range" min="0" max="100" value="60"><label for="red">Red: <b id="vr"></b></label><input id="red" type="range" min="0" max="100" value="35"><label for="th">Порог NDVI: <b id="vt"></b></label><input id="th" type="range" min="10" max="70" value="40"><div class="res" id="nd"></div><div id="dc"></div></div><h2>Карта поля (NDVI по ячейкам)</h2><div class="cells" id="cells"></div><p id="st"></p>';
+h+=foot(id)}
+app.innerHTML=h;window.scrollTo(0,0);
+if(id=="results")drawTraj("e",true);
+var s2=id=="s2";if(s2){var sel=document.getElementById("tt");drawTraj(sel.value);sel.onchange=function(){drawTraj(sel.value)}}
+if(id=="s7")ndvi()}
+function drawTraj(kind,map){
+clearInterval(timer);var cv=document.getElementById("cv"),c=cv.getContext("2d"),W=640,H=400,pts=[],i;
+if(kind=="c")for(i=0;i<120;i++){var a=i/120*6.2832;pts.push([320+170*Math.cos(a),200+130*Math.sin(a)])}
+else if(kind=="e")for(i=0;i<160;i++){var a=i/160*6.2832,d=1+Math.sin(a)*Math.sin(a);pts.push([320+230*Math.cos(a)/d,200+150*Math.sin(a)*Math.cos(a)/d])}
+else{var w=[[60,340],[150,250],[240,300],[300,170],[400,120],[470,230],[580,60]];for(i=0;i<w.length-1;i++)for(var k=0;k<20;k++)pts.push([w[i][0]+(w[i+1][0]-w[i][0])*k/20,w[i][1]+(w[i+1][1]-w[i][1])*k/20])}
+var ob=[[320,60,28],[120,120,24],[520,330,30]],f=0;
+function frame(){c.clearRect(0,0,W,H);
+if(map)for(var x=0;x<16;x++)for(var y=0;y<10;y++){var v=.25+.45*Math.abs(Math.sin(x*.7+y*.5));c.fillStyle="hsl("+(v*160)+",55%,"+(map?(v<.4?"55%":"42%"):"50%")+")";c.globalAlpha=.55;c.fillRect(x*40,y*40,39,39)}
+c.globalAlpha=1;
+c.strokeStyle=css("--acc");c.lineWidth=2;c.beginPath();pts.forEach(function(p,j){j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});if(kind!="f")c.closePath();c.stroke();
+c.fillStyle=css("--bad");ob.forEach(function(o){c.beginPath();c.arc(o[0],o[1],o[2],0,6.2832);c.fill()});
+var p=pts[f%pts.length];c.fillStyle=css("--acc2");c.beginPath();c.arc(p[0],p[1],9,0,6.2832);c.fill();c.strokeStyle=css("--ink");c.lineWidth=2;c.stroke();f++}
+frame();if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(frame,50)}
+function ndvi(){
+var nir=document.getElementById("nir"),red=document.getElementById("red"),th=document.getElementById("th");
+function upd(){var N=+nir.value,R=+red.value,t=th.value/100,v=(N+R)?(N-R)/(N+R):0;
+document.getElementById("vn").textContent=N;document.getElementById("vr").textContent=R;document.getElementById("vt").textContent=t.toFixed(2);
+document.getElementById("nd").textContent="NDVI = ("+N+" − "+R+") / ("+N+" + "+R+") = "+v.toFixed(2).replace(".",",");
+document.getElementById("dc").innerHTML=v<t?'<span class="warn"><b>NDVI меньше порога:</b> есть признаки фитостресса. Решение: сделать снимок.</span>':'<span class="good"><b>NDVI не меньше порога:</b> растения в норме. Решение: продолжить полёт.</span>';
+var g=document.getElementById("cells"),cnt=0,h="";
+for(var i=0;i<96;i++){var x=i%12,y=(i/12)|0,q=.2+.5*(.5+.5*Math.sin(x*.9+y*.6)*Math.cos(y*.8-x*.3)),bad=q<t;if(bad)cnt++;h+='<div style="background:hsl('+Math.round(q*170)+',60%,'+(bad?"48%":"40%")+');'+(bad?"outline:2px solid "+css("--acc2")+";outline-offset:-2px":"")+'" title="NDVI '+q.toFixed(2)+'"></div>'}
+g.innerHTML=h;document.getElementById("st").innerHTML="Ячеек с подозрением на стресс: <b>"+cnt+" из 96</b> ("+Math.round(cnt/.96)+" %). В них дрон делает снимок. Рамка обозначает такие ячейки."}
+[nir,red,th].forEach(function(e){e.oninput=upd});upd()}
+window.addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>
